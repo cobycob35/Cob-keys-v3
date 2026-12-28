@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101117">
+<title>COB KEYS — Keyboard Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#101117;--surface:#191b23;--raised:#20232d;--border:#303441;--text:#f6f7fb;--muted:#969bac;--accent:#8eebc3;--accent2:#ae9cff;--gold:#ffd27d;--key:#292d38;--keyedge:#151720;--keytop:#3b414d;--radius:20px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#25253d 0%,transparent 48%),var(--bg);color:var(--text);min-height:100vh}button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}button{touch-action:manipulation}
+.shell{max-width:1160px;margin:auto;padding:25px 24px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:21px;border-bottom:1px solid var(--border)}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;display:grid;place-items:center;background:#53506f;border:1px solid #77729e;border-radius:13px;box-shadow:0 4px 0 #34324b;color:#e8e4ff}.brand h1{font-size:23px;letter-spacing:-.9px;line-height:1;margin:0;font-weight:900}.brand h1 span{color:var(--accent)}.brand small{color:var(--muted);font-size:12px;display:block;margin-top:6px}.wallet{display:flex;align-items:center;gap:9px;background:#29251f;border:1px solid #594934;border-radius:14px;padding:10px 15px;white-space:nowrap}.coin{display:grid;place-items:center;border:2px solid #c48c3c;background:#ffd27d;color:#734819;width:25px;height:25px;border-radius:50%;font-size:14px;font-weight:900;box-shadow:0 2px 0 #9c6d2a}.wallet strong{font-size:21px;color:#ffdf9d;font-variant-numeric:tabular-nums}.wallet small{color:#bd9b67;font-size:10px;font-weight:800;letter-spacing:.9px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:24px;align-items:start}.left{min-width:0;display:grid;gap:17px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}.practice{padding:22px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.2px}.modes{display:flex;gap:3px;background:#11131a;border:1px solid #333643;border-radius:10px;padding:3px}.modes button{border:0;background:none;color:var(--muted);border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap}.modes button.active{color:#fff;background:#383b50}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}.stat{background:#20232d;border:1px solid #2d3140;border-radius:12px;padding:12px 13px;min-width:0}.stat span{font-size:11px;color:var(--muted);display:block}.stat b{font-size:23px;display:block;margin-top:5px;font-variant-numeric:tabular-nums}.stat:first-child b{color:var(--accent)}.stat:nth-child(2) b{color:var(--accent2)}.stat:nth-child(3) b{color:var(--gold)}
+.typing{background:#11131a;border:1px solid #363946;border-radius:14px;padding:15px;transition:border-color .15s}.typing:focus-within{border-color:#7abf9e;box-shadow:0 0 0 3px #8eebc312}.wordline{min-height:38px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;max-height:65px;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:15px;line-height:1.7;color:#7c8292}.wordline .target{background:#24483c;border-radius:5px;color:var(--accent);padding:0 5px}.wordline .wrong{color:#ff9ca2;background:#4d2a33}.wordline .past{color:#7cbe9c}.typing input{width:100%;border:0;background:none;color:#fff;font-size:24px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;padding:13px 0 4px;outline:none!important;caret-color:var(--accent);min-width:0}.typing input::placeholder{font-size:18px;color:#656b7e}.typing-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:11px;color:var(--muted);margin-top:11px}.typing-meta strong{color:var(--accent);font-weight:600}.session-reset{border:0;color:var(--muted);background:none;padding:4px 0;font-size:12px}.session-reset:hover{color:#fff}
+.board-panel{padding:22px 17px 17px;background:linear-gradient(145deg,#20232e,#171922 70%)}.board-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 17px}.board-title h2{font-size:17px;line-height:1.2;margin:0}.board-title p{color:var(--muted);font-size:11px;margin:5px 0 0}.board-indicators{display:flex;gap:6px;align-items:center;font-size:10px;color:#979bad;white-space:nowrap}.led{width:8px;height:8px;border-radius:50%;background:#65d4a1;box-shadow:0 0 9px #65d4a180}.led.off{background:#545765;box-shadow:none}
+.keyboard{position:relative;border:1px solid #3a3c49;background:linear-gradient(#373b48,#191b24);box-shadow:0 8px 0 #101117,0 12px 20px #0006,inset 0 1px 0 #4b505b;border-radius:14px;padding:10px 8px 12px;display:flex;flex-direction:column;gap:6px;isolation:isolate}.keyboard.creamy{background:linear-gradient(#6d6257,#3b3531);border-color:#837363;box-shadow:0 8px 0 #1e1a19,0 12px 20px #0006;--key:#e4d6c5;--keyedge:#967c67;--keytop:#fff5e8;--keytext:#544135}.keyrow{display:flex;gap:5px;position:relative;z-index:1;min-width:0}.key{position:relative;overflow:hidden;flex:var(--u) 1 0;min-width:0;aspect-ratio:auto;height:47px;color:var(--keytext,#e3e5ec);background:linear-gradient(150deg,var(--keytop),var(--key) 20%);border:1px solid var(--keytop);border-bottom:0;border-radius:6px;box-shadow:0 4px 0 var(--keyedge),0 5px 3px #0007;display:flex;align-items:flex-start;justify-content:space-between;flex-direction:column;gap:1px;padding:5px 6px 7px;user-select:none;-webkit-user-select:none;touch-action:none;font-size:12px;font-weight:700;line-height:1}.key .sub{font-size:9px;opacity:.6;min-height:9px;font-weight:500}.key .main-label{display:block;max-width:100%;white-space:nowrap}.key.special{font-size:10px;background:linear-gradient(150deg,#4c5264,#343a4a 25%);border-color:#535c70;color:#e0e7f7}.creamy .key.special{background:linear-gradient(150deg,#c19b91,#a87c70 25%);border-color:#d2afa2;color:#fff}.key.space{align-items:center;justify-content:center}.key.space::after{content:"";width:30%;height:2px;border-radius:2px;background:currentColor;opacity:.22}.key.pressed,.key:active{transform:translateY(4px);box-shadow:0 0 0 var(--keyedge),inset 0 0 0 2px #b3f7d8;background:var(--accent);color:#202b27;border-color:var(--accent);filter:none}.key.caps-on{box-shadow:0 4px 0 var(--keyedge),inset 0 0 0 2px var(--accent)}
+.keyboard.rgb{animation:hue 9s linear infinite;border-color:#9debd9;box-shadow:0 8px 0 #101117,0 0 22px #41d9c347}.keyboard.rgb .key:not(.pressed){border-color:hsl(calc(var(--i)*24 + var(--h)),90%,75%);box-shadow:0 4px 0 hsl(calc(var(--i)*24 + var(--h)),70%,27%),0 0 10px hsl(calc(var(--i)*24 + var(--h)),90%,70%);color:var(--keytext,#fff)}@property --h{syntax:'<number>';inherits:true;initial-value:0}@keyframes hue{to{--h:360}}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 4px 0;color:var(--muted);font-size:11px}.switch-tag{display:flex;align-items:center;gap:6px}.sound-bars{display:flex;gap:2px;align-items:center;height:17px}.sound-bars i{height:5px;width:3px;border-radius:2px;background:var(--accent);opacity:.65}.sound-bars i:nth-child(2){height:11px}.sound-bars i:nth-child(3){height:16px}.sound-bars i:nth-child(4){height:8px}.sound-bars i:nth-child(5){height:13px}
+.shop{padding:18px;display:grid;gap:12px}.shop>.section-head{margin:0 0 4px}.shop>.section-head span{font-size:11px;color:var(--muted)}.product{border:1px solid #373a48;background:#20232c;border-radius:14px;padding:12px}.product.selected{border-color:#7cb69d;background:#212e2b}.product-visual{height:82px;border-radius:9px;margin-bottom:11px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 90%,#56586d,#272936 75%);position:relative}.product-visual.cream{background:radial-gradient(ellipse at 50% 90%,#a38370,#4a3c36 80%)}.mini-keyboard{width:166px;padding:5px;display:grid;gap:3px;background:#20212d;border:1px solid #60677e;border-radius:5px;transform:perspective(290px) rotateX(24deg) rotateZ(-8deg);box-shadow:0 6px 0 #15161d,0 12px 12px #0005}.mini-keyboard.cream{background:#8b7566;border-color:#b49a82}.minir{display:flex;gap:3px}.minir i{flex:1;height:9px;background:#5b6278;border-radius:2px;box-shadow:0 2px 0 #34384a}.mini-keyboard.cream .minir i{background:#e5cdb4;box-shadow:0 2px 0 #a69079}.mini-keyboard.cream .minir:last-child i:first-child,.mini-keyboard.cream .minir:last-child i:last-child{background:#d69d91}.minir:last-child i:nth-child(3){flex:5}.product-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.product h3{font-size:14px;margin:0}.product-desc{font-size:11px;color:var(--muted);margin:6px 0 12px;line-height:1.4}.tag{font-size:10px;font-weight:700;color:var(--accent)}.actions{display:flex;gap:6px}.actions button,.rgb-button{border-radius:8px;font-weight:750;font-size:12px;border:1px solid #474c59;padding:10px;white-space:nowrap}.preview{color:#c4c8da;background:#2c303c}.primary,.rgb-button{background:#b1a1ff;color:#211c37;border-color:#bbaeff!important;flex:1}.primary.owned{background:#31473e;color:#bbf3d8;border-color:#547663!important}.primary.active{background:#273a32;border-color:#456855!important;color:#a8dfc2}.primary:disabled{opacity:1;cursor:default}.rgb-card{margin-top:3px;border-top:1px solid var(--border);padding:16px 0 3px;display:grid;gap:10px}.rgb-demo{background:linear-gradient(100deg,#dd5def,#6b7aff,#22d9e9,#7ee68c,#ffe174);height:6px;border-radius:999px;box-shadow:0 0 12px #a18cff50}.rgb-heading{display:flex;justify-content:space-between;align-items:center}.rgb-heading h3{font-size:14px;margin:0}.rgb-heading span{font-size:11px;color:var(--muted)}.rgb-button{width:100%;background:#313449;color:#d9cffd;border-color:#565873!important}.rgb-button.enabled{background:#343e39;color:var(--accent);border-color:#648b73!important}
+.settings{padding:14px 18px;display:flex;justify-content:space-between;gap:18px;align-items:center}.settings-label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650}.settings-label small{color:var(--muted);font-size:11px;font-weight:400;display:block;margin-top:4px}.audio-controls{display:flex;align-items:center;gap:10px}.audio-controls input{accent-color:var(--accent);width:100px}.mute{background:#2c303c;color:#d6d7e2;border:1px solid #434754;border-radius:8px;padding:8px;display:grid;place-items:center}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#263c32;border:1px solid #729b86;color:#c8f4df;padding:12px 18px;font-size:13px;font-weight:700;border-radius:13px;z-index:20;opacity:0;pointer-events:none;transition:.22s;max-width:calc(100vw - 30px);white-space:normal;text-align:center;box-shadow:0 10px 25px #0008}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{background:#412b33;color:#ffbfc8;border-color:#945667}.earned{animation:pop .28s ease}@keyframes pop{50%{transform:scale(1.15)}}.footer{text-align:center;color:#74798a;font-size:11px;margin-top:23px}
+@media(max-width:920px){.main{grid-template-columns:minmax(0,1fr) 250px;gap:14px}.shop{padding:13px}.key{height:40px;padding:4px 4px 5px;font-size:10px}.key.special{font-size:9px}.key .sub{font-size:8px}.keyrow{gap:4px}.keyboard{gap:5px;padding:8px 6px 11px}.shell{padding:19px 16px 35px}.board-panel{padding:18px 10px 15px}}
+@media(max-width:700px){.main{grid-template-columns:1fr;gap:15px;margin-top:17px}.shop{grid-template-columns:1fr 1fr;padding:14px}.shop>.section-head,.rgb-card{grid-column:1/-1}.product-visual{height:73px}.shop .actions{flex-wrap:wrap}.shop .actions button{flex:1}.practice{padding:16px}.settings{padding:12px 14px}.board-panel{padding:16px 8px 14px}.key{height:43px;font-size:11px}.key.special{font-size:8px}.brand h1{font-size:20px}.brand small{font-size:10px}.wallet{padding:9px 10px}.wallet strong{font-size:19px}.wallet small{font-size:9px}.top{padding-bottom:15px}.logo{width:41px;height:41px}.board-foot{font-size:10px}}
+@media(max-width:430px){.shell{padding:14px 10px 28px}.keyrow{gap:3px}.keyboard{gap:5px;padding:7px 4px 10px;border-radius:10px}.key{height:36px;border-radius:4px;padding:3px 2px 4px;font-size:10px;box-shadow:0 3px 0 var(--keyedge)}.key.special{font-size:7px}.key .sub{font-size:7px}.key .main-label{overflow:hidden}.key.pressed{transform:translateY(3px)}.board-title h2{font-size:15px}.board-title p{font-size:10px}.board-indicators{font-size:9px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:21px}.stat span{font-size:10px}.typing-meta{font-size:10px}.modes button{padding:7px 8px;font-size:11px}.audio-controls{gap:6px}.audio-controls input{width:78px}.product{padding:9px}.product-desc{min-height:31px}.wallet small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.keyboard.aula{background:linear-gradient(145deg,#62788d,#354555);border-color:#819ab3;--key:#e8e5df;--keyedge:#8794a1;--keytop:#f7f6f3;--keytext:#334252;box-shadow:0 8px 0 #222d39,0 12px 20px #0006}
+.aula .key.special{background:linear-gradient(145deg,#a6c8dc,#6f97b7 25%);border-color:#c4dced;color:#16354a}
+.keyboard.rainy{background:linear-gradient(145deg,#668b80,#304a43);border-color:#82aaa0;--key:#d7ede4;--keyedge:#789e95;--keytop:#eafaf4;--keytext:#254538;box-shadow:0 8px 0 #152b26,0 12px 20px #0006}
+.rainy .key.special{background:linear-gradient(145deg,#9fcbc5,#578d87 25%);border-color:#b2ded6;color:#163b33}
+.keyboard.leobog{background:linear-gradient(145deg,#77717e,#3c3847);border-color:#a19ab1;--key:#d9d5e5;--keyedge:#9b91b4;--keytop:#f5efff;--keytext:#493e60;box-shadow:0 8px 0 #25212e,0 12px 20px #0008}
+.leobog .key.special{background:linear-gradient(145deg,#bca7df,#826aa9 25%);border-color:#d1c1ec;color:#fff}
+.keyboard.aula .key.pressed,.keyboard.rainy .key.pressed,.keyboard.leobog .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.aula{background:radial-gradient(ellipse at 50% 90%,#7895b2,#354452 80%)}
+.product-visual.rainy{background:radial-gradient(ellipse at 50% 90%,#699c8c,#263f38 80%)}
+.product-visual.leobog{background:radial-gradient(ellipse at 50% 90%,#9b83bc,#41364f 80%)}
+.mini-keyboard.aula{background:#5b768f;border-color:#9ab3c9}.mini-keyboard.aula .minir i{background:#f0eae3;box-shadow:0 2px 0 #a1a9ae}.mini-keyboard.aula .minir:last-child i{background:#8fbbd3}
+.mini-keyboard.rainy{background:#4d7168;border-color:#8bb9a9}.mini-keyboard.rainy .minir i{background:#c7e5d7;box-shadow:0 2px 0 #839b91}.mini-keyboard.rainy .minir:last-child i{background:#71a69f}
+.mini-keyboard.leobog{background:#70637e;border-color:#a79aba}.mini-keyboard.leobog .minir i{background:#e0d9f0;box-shadow:0 2px 0 #a298b8}.mini-keyboard.leobog .minir:last-child i{background:#a18bc9}
+@media(max-width:700px){#leobogCard{grid-column:1/-1}#leobogCard .product-visual{height:77px}}
+
+.keyboard.silent{background:linear-gradient(145deg,#a1afba,#66747e);border-color:#a1afba;--key:#d7e1e4;--keyedge:#869ca7;--keytop:#f1f5f5;--keytext:#30444d;box-shadow:0 8px 0 #66747e,0 12px 20px #0007}
+.silent .key.special{background:linear-gradient(145deg,#a8b9c3,#788f9d 25%);border-color:#a8b9c3;color:#30444d}
+.keyboard.silent .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.silent{background:radial-gradient(ellipse at 50% 90%,#a1afba,#66747e 80%)}
+.mini-keyboard.silent{background:#66747e;border-color:#a1afba}.mini-keyboard.silent .minir i{background:#d7e1e4;box-shadow:0 2px 0 #869ca7}.mini-keyboard.silent .minir:last-child i{background:#a8b9c3}
+
+
+.keyboard.thocky{background:linear-gradient(145deg,#8d6a4f,#46362d);border-color:#8d6a4f;--key:#d6c09d;--keyedge:#96795a;--keytop:#f6e4c6;--keytext:#453324;box-shadow:0 8px 0 #46362d,0 12px 20px #0007}
+.thocky .key.special{background:linear-gradient(145deg,#d9af7f,#9f744c 25%);border-color:#d9af7f;color:#453324}
+.keyboard.thocky .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.thocky{background:radial-gradient(ellipse at 50% 90%,#8d6a4f,#46362d 80%)}
+.mini-keyboard.thocky{background:#46362d;border-color:#8d6a4f}.mini-keyboard.thocky .minir i{background:#d6c09d;box-shadow:0 2px 0 #96795a}.mini-keyboard.thocky .minir:last-child i{background:#d9af7f}
+
+
+.keyboard.poppy{background:linear-gradient(145deg,#b86b9f,#633a56);border-color:#b86b9f;--key:#f6cfe5;--keyedge:#b383a8;--keytop:#ffe6f4;--keytext:#5f3557;box-shadow:0 8px 0 #633a56,0 12px 20px #0007}
+.poppy .key.special{background:linear-gradient(145deg,#ffb4d9,#d78bb9 25%);border-color:#ffb4d9;color:#5f3557}
+.keyboard.poppy .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.poppy{background:radial-gradient(ellipse at 50% 90%,#b86b9f,#633a56 80%)}
+.mini-keyboard.poppy{background:#633a56;border-color:#b86b9f}.mini-keyboard.poppy .minir i{background:#f6cfe5;box-shadow:0 2px 0 #b383a8}.mini-keyboard.poppy .minir:last-child i{background:#ffb4d9}
+
+
+.keyboard.clacky{background:linear-gradient(145deg,#327ca4,#244357);border-color:#327ca4;--key:#d9eaf6;--keyedge:#759ab1;--keytop:#f0f9ff;--keytext:#24465b;box-shadow:0 8px 0 #244357,0 12px 20px #0007}
+.clacky .key.special{background:linear-gradient(145deg,#80c9ef,#559ecc 25%);border-color:#80c9ef;color:#24465b}
+.keyboard.clacky .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.clacky{background:radial-gradient(ellipse at 50% 90%,#327ca4,#244357 80%)}
+.mini-keyboard.clacky{background:#244357;border-color:#327ca4}.mini-keyboard.clacky .minir i{background:#d9eaf6;box-shadow:0 2px 0 #759ab1}.mini-keyboard.clacky .minir:last-child i{background:#80c9ef}
+
+
+.keyboard.jade{background:linear-gradient(145deg,#438b65,#233e33);border-color:#438b65;--key:#c6e8bc;--keyedge:#79a76d;--keytop:#eaf8d8;--keytext:#2b5236;box-shadow:0 8px 0 #233e33,0 12px 20px #0007}
+.jade .key.special{background:linear-gradient(145deg,#a0d892,#67ab6e 25%);border-color:#a0d892;color:#2b5236}
+.keyboard.jade .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.jade{background:radial-gradient(ellipse at 50% 90%,#438b65,#233e33 80%)}
+.mini-keyboard.jade{background:#233e33;border-color:#438b65}.mini-keyboard.jade .minir i{background:#c6e8bc;box-shadow:0 2px 0 #79a76d}.mini-keyboard.jade .minir:last-child i{background:#a0d892}
+
+
+.keyboard.retro{background:linear-gradient(145deg,#a58b57,#474031);border-color:#a58b57;--key:#e9dac1;--keyedge:#a79570;--keytop:#fff3d9;--keytext:#4e422e;box-shadow:0 8px 0 #474031,0 12px 20px #0007}
+.retro .key.special{background:linear-gradient(145deg,#e7c884,#ac8849 25%);border-color:#e7c884;color:#4e422e}
+.keyboard.retro .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.retro{background:radial-gradient(ellipse at 50% 90%,#a58b57,#474031 80%)}
+.mini-keyboard.retro{background:#474031;border-color:#a58b57}.mini-keyboard.retro .minir i{background:#e9dac1;box-shadow:0 2px 0 #a79570}.mini-keyboard.retro .minir:last-child i{background:#e7c884}
+
+
+.keyboard.marble{background:linear-gradient(145deg,#7f80ab,#393749);border-color:#7f80ab;--key:#f0ecf5;--keyedge:#a4a1b9;--keytop:#ffffff;--keytext:#444052;box-shadow:0 8px 0 #393749,0 12px 20px #0007}
+.marble .key.special{background:linear-gradient(145deg,#c8b6f0,#887cb2 25%);border-color:#c8b6f0;color:#444052}
+.keyboard.marble .key.pressed{background:var(--accent);border-color:var(--accent);color:#20332b}
+.product-visual.marble{background:radial-gradient(ellipse at 50% 90%,#7f80ab,#393749 80%)}
+.mini-keyboard.marble{background:#393749;border-color:#7f80ab}.mini-keyboard.marble .minir i{background:#f0ecf5;box-shadow:0 2px 0 #a4a1b9}.mini-keyboard.marble .minir:last-child i{background:#c8b6f0}
+
+
+.shop{grid-template-columns:1fr;gap:11px}.shop-filter{display:flex;align-items:center;gap:5px;border:1px solid #3d4150;border-radius:10px;background:#151820;padding:3px}.shop-filter button{flex:1;border:0;background:none;color:var(--muted);padding:8px 5px;font-size:11px;font-weight:700;border-radius:7px}.shop-filter button.active{background:#3a3e53;color:#fff}.shop-list{display:grid;gap:9px;max-height:562px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555c71 #20232c;padding:1px 5px 1px 1px;align-content:start}.shop-list .product{display:grid;grid-template-columns:1fr;align-content:start}.shop-list .product-visual{height:72px}.shop-list .product[hidden]{display:none!important}.empty-shop{padding:16px 5px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}.empty-shop[hidden]{display:none}.shop .rgb-card{margin-top:0}.shop-list:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.shop-list #leobogCard{grid-column:auto}
+@media(max-width:700px){.shop-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:500px;gap:8px}.shop-list .product-visual{height:66px}.shop-list .product-desc{min-height:30px}.shop-list .product h3{font-size:12px}.shop-list .tag{font-size:9px;white-space:nowrap}.shop .shop-filter,.shop .shop-list{grid-column:1/-1}}
+@media(max-width:360px){.shop-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+<div class="brand"><div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="3" y="6" width="22" height="16" rx="4" stroke="currentColor" stroke-width="2"/><path d="M7 10h2m3 0h2m3 0h2m3 0h0M7 14h2m3 0h2m3 0h2m-10 4h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div><h1>COB <span>KEYS</span></h1><small>Mechanical keyboard simulator</small></div></div>
+<div class="wallet" aria-label="COBS balance"><span class="coin" aria-hidden="true">C</span><strong id="balance">0</strong><small>COBS</small></div>
+</header>
+<main class="main">
+<div class="left">
+<section class="panel practice" aria-label="Typing station">
+<div class="section-head"><h2>Typing station</h2><div class="modes" aria-label="Mode"><button class="active" id="freeBtn" aria-pressed="true">Free type</button><button id="challengeBtn" aria-pressed="false">Word challenge</button></div></div>
+<div class="stats"><div class="stat"><span>Words typed</span><b id="words">0</b></div><div class="stat"><span>Words / min</span><b id="wpm">0</b></div><div class="stat"><span>Session COBS</span><b id="earned">+0</b></div></div>
+<div class="typing">
+<div class="wordline" id="wordline" aria-live="off"></div>
+<input type="text" id="entry" placeholder="Start typing here…" aria-label="Type words here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+<div class="typing-meta"><span id="instruction">Press Space or Enter after a word.</span><strong>+1 COB / word</strong></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px"><span id="feedback" style="color:var(--muted);font-size:12px" aria-live="polite">Type anything to earn COBS.</span><button id="reset" class="session-reset">Reset session</button></div>
+</section>
+<section class="panel board-panel" aria-label="Interactive keyboard">
+<div class="board-title"><div><h2 id="boardName">Clicky keyboard</h2><p id="boardDesc">Sharp tactile clicks · bright and crisp</p></div><div class="board-indicators"><span class="led off" id="capsLed"></span> CAPS <span class="led" id="audioLed"></span> AUDIO</div></div>
+<div class="keyboard" id="keyboard" aria-label="On-screen QWERTY keyboard"></div>
+<div class="board-foot"><span class="switch-tag"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="switchTag">CLICKY SWITCHES</span></span><span>Tap keys or use your own keyboard</span></div>
+</section>
+<section class="panel settings">
+<div class="settings-label"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div>Keyboard audio<small>Mechanical strike & release</small></div></div><div class="audio-controls"><button id="mute" class="mute" aria-label="Mute sound" title="Mute sound">🔊</button><input aria-label="Sound volume" type="range" min="0" max="100" value="70" id="volume"><span id="volText" style="font-size:11px;color:var(--muted);min-width:30px;text-align:right">70%</span></div>
+</section>
+</div>
+<aside class="panel shop">
+<div class="section-head"><h2>Switch shop</h2><span id="ownedCount">1 / 12 owned</span></div>
+<div class="shop-filter" aria-label="Filter keyboards"><button class="active" data-filter="all" aria-pressed="true">All</button><button data-filter="owned" aria-pressed="false">Owned</button><button data-filter="locked" aria-pressed="false">Locked</button></div><div class="shop-list" id="shopList" tabindex="0" aria-label="Scrollable keyboard collection"><div class="product selected" id="clickyCard"><div class="product-visual" aria-hidden="true"><div class="mini-keyboard" id="miniClicky"></div></div><div class="product-title"><h3>Clicky</h3><span class="tag">FREE</span></div><p class="product-desc">Crisp, tactile clicks with a bright snap.</p><div class="actions"><button class="preview" data-preview="clicky">▶ Listen</button><button class="primary active" id="clickyBuy">Equipped</button></div></div>
+<div class="product" id="creamyCard"><div class="product-visual cream" aria-hidden="true"><div class="mini-keyboard cream" id="miniCreamy"></div></div><div class="product-title"><h3>Creamy</h3><span class="tag" id="creamTag">50 COBS</span></div><p class="product-desc">Smooth, soft, deep and buttery clacks.</p><div class="actions"><button class="preview" data-preview="creamy">▶ Listen</button><button class="primary" id="creamyBuy">Buy · 50</button></div></div>
+<div class="product" id="aulaCard"><div class="product-visual aula" aria-hidden="true"><div class="mini-keyboard aula" id="miniAula"></div></div><div class="product-title"><h3>AULA F75 Pro</h3><span class="tag" id="aulaTag">50 COBS</span></div><p class="product-desc">Rounded, clean pops and a cushioned clack.</p><div class="actions"><button class="preview" data-preview="aula">▶ Listen</button><button class="primary" id="aulaBuy">Buy · 50</button></div></div>
+<div class="product" id="rainyCard"><div class="product-visual rainy" aria-hidden="true"><div class="mini-keyboard rainy" id="miniRainy"></div></div><div class="product-title"><h3>Rainy</h3><span class="tag" id="rainyTag">50 COBS</span></div><p class="product-desc">Soft, glassy raindrop-like clicks.</p><div class="actions"><button class="preview" data-preview="rainy">▶ Listen</button><button class="primary" id="rainyBuy">Buy · 50</button></div></div>
+<div class="product" id="leobogCard"><div class="product-visual leobog" aria-hidden="true"><div class="mini-keyboard leobog" id="miniLeobog"></div></div><div class="product-title"><h3>LEOBOG Hi75</h3><span class="tag" id="leobogTag">50 COBS</span></div><p class="product-desc">Deep, resonant, solid-sounding thocks.</p><div class="actions"><button class="preview" data-preview="leobog">▶ Listen</button><button class="primary" id="leobogBuy">Buy · 50</button></div></div>
+<div class="product" id="silentCard"><div class="product-visual silent" aria-hidden="true"><div class="mini-keyboard silent" id="miniSilent"></div></div><div class="product-title"><h3>Silent</h3><span class="tag" id="silentTag">FREE</span></div><p class="product-desc">Muted, soft rubber-damped taps.</p><div class="actions"><button class="preview" data-preview="silent">▶ Listen</button><button class="primary" id="silentBuy">Claim free</button></div></div>
+<div class="product" id="thockyCard"><div class="product-visual thocky" aria-hidden="true"><div class="mini-keyboard thocky" id="miniThocky"></div></div><div class="product-title"><h3>Thocky</h3><span class="tag" id="thockyTag">FREE</span></div><p class="product-desc">Big, low, resonant thocks.</p><div class="actions"><button class="preview" data-preview="thocky">▶ Listen</button><button class="primary" id="thockyBuy">Claim free</button></div></div>
+<div class="product" id="poppyCard"><div class="product-visual poppy" aria-hidden="true"><div class="mini-keyboard poppy" id="miniPoppy"></div></div><div class="product-title"><h3>Poppy</h3><span class="tag" id="poppyTag">FREE</span></div><p class="product-desc">Bouncy, bright bubble-like pops.</p><div class="actions"><button class="preview" data-preview="poppy">▶ Listen</button><button class="primary" id="poppyBuy">Claim free</button></div></div>
+<div class="product" id="clackyCard"><div class="product-visual clacky" aria-hidden="true"><div class="mini-keyboard clacky" id="miniClacky"></div></div><div class="product-title"><h3>Clacky</h3><span class="tag" id="clackyTag">FREE</span></div><p class="product-desc">Hard, bright, snappy clacks.</p><div class="actions"><button class="preview" data-preview="clacky">▶ Listen</button><button class="primary" id="clackyBuy">Claim free</button></div></div>
+<div class="product" id="jadeCard"><div class="product-visual jade" aria-hidden="true"><div class="mini-keyboard jade" id="miniJade"></div></div><div class="product-title"><h3>Jade Click</h3><span class="tag" id="jadeTag">FREE</span></div><p class="product-desc">Double tactile clicks with spring detail.</p><div class="actions"><button class="preview" data-preview="jade">▶ Listen</button><button class="primary" id="jadeBuy">Claim free</button></div></div>
+<div class="product" id="retroCard"><div class="product-visual retro" aria-hidden="true"><div class="mini-keyboard retro" id="miniRetro"></div></div><div class="product-title"><h3>Retro Typewriter</h3><span class="tag" id="retroTag">FREE</span></div><p class="product-desc">Metallic snap and mechanical return.</p><div class="actions"><button class="preview" data-preview="retro">▶ Listen</button><button class="primary" id="retroBuy">Claim free</button></div></div>
+<div class="product" id="marbleCard"><div class="product-visual marble" aria-hidden="true"><div class="mini-keyboard marble" id="miniMarble"></div></div><div class="product-title"><h3>Marble</h3><span class="tag" id="marbleTag">FREE</span></div><p class="product-desc">Heavy, smooth stone-like clacks.</p><div class="actions"><button class="preview" data-preview="marble">▶ Listen</button><button class="primary" id="marbleBuy">Claim free</button></div></div><div id="emptyShop" class="empty-shop" hidden>No keyboards in this view.</div></div><div class="rgb-card"><div class="rgb-demo"></div><div class="rgb-heading"><h3>Rainbow RGB lighting</h3><span id="rgbTag">30 COBS</span></div><button class="rgb-button" id="rgbBuy">Unlock RGB · 30 COBS</button></div>
+</aside>
+</main>
+<div class="footer">Progress and purchases are saved on this device. Sound profiles use original synthesized mechanical impacts, not manufacturer recordings.</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STORAGE='cob-keys-v1';
+const PROFILES={
+clicky:{name:'Clicky',price:0,desc:'Sharp tactile clicks · bright and crisp',tag:'CLICKY SWITCHES'},
+creamy:{name:'Creamy',price:50,desc:'Smooth linear clacks · deep and soft',tag:'CREAMY SWITCHES'},
+aula:{name:'AULA F75 Pro',price:50,desc:'Cushioned pops · clean and rounded',tag:'AULA-INSPIRED SOUND'},
+rainy:{name:'Rainy',price:50,desc:'Glassy droplets · soft and gentle',tag:'RAINY SOUND'},
+leobog:{name:'LEOBOG Hi75',price:50,desc:'Dense clacks · deep case resonance',tag:'LEOBOG-INSPIRED SOUND'},
+silent:{name:'Silent',price:0,desc:'Quiet, cushioned taps · low impact',tag:'SILENT SWITCHES'},
+thocky:{name:'Thocky',price:0,desc:'Low wooden knocks · heavy bottom-out',tag:'THOCKY SWITCHES'},
+poppy:{name:'Poppy',price:0,desc:'Round, bouncy pops · clean rebound',tag:'POPPY SWITCHES'},
+clacky:{name:'Clacky',price:0,desc:'Bright plate slap · sharp attack',tag:'CLACKY SWITCHES'},
+jade:{name:'Jade Click',price:0,desc:'Double click · crisp spring return',tag:'JADE CLICK SWITCHES'},
+retro:{name:'Retro Typewriter',price:0,desc:'Mechanical snap · metallic chassis',tag:'RETRO MECHANISM'},
+marble:{name:'Marble',price:0,desc:'Dense, polished knocks · soft tail',tag:'MARBLE SWITCHES'}
+};
+const defaults={balance:0,totalWords:0,owned:['clicky'],equipped:'clicky',rgbOwned:false,rgbOn:false,volume:70,muted:false};
+let state={...defaults};
+try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old && typeof old==='object'){state={...defaults,...old};if(!Array.isArray(state.owned))state.owned=['clicky'];if(!state.owned.includes('clicky'))state.owned.push('clicky');state.owned=[...new Set(state.owned.filter(x=>Object.hasOwn(PROFILES,x)))];if(!Object.hasOwn(PROFILES,state.equipped)||!state.owned.includes(state.equipped))state.equipped='clicky';state.balance=Math.max(0,Math.floor(Number(state.balance)||0));state.totalWords=Math.max(0,Math.floor(Number(state.totalWords)||0));}}catch(e){}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}}
+const wordsBank='keyboard galaxy ocean rhythm pixel velvet rocket cozy neon meadow horizon circuit breeze crystal orbit copper thunder comet butter switch motion planet marble spark forest puzzle mango bright cloud lunar typing cob candy river dream pearl music honey flower sunset spring alpha cherry mountain signal silence nova planet robot golden night summer puzzle studio winter glow wander cactus star smooth cream clicky rocket happy energy magic focus create keyboard sound wave'.split(' ');
+let queue=[], history=[], mode='free', sessionWords=0,sessionEarned=0,startTime=0,attempts=0,toastTimer=0,lastPhysical=0,lastPreview=0,virtualShift=false,caps=false;
+const refill=()=>{while(queue.length<14){let word=wordsBank[Math.floor(Math.random()*wordsBank.length)];if(queue.at(-1)!==word)queue.push(word)}};
+refill();
+function renderWords(){const line=$('wordline');line.replaceChildren();if(mode==='free'){if(!history.length){const span=document.createElement('span');span.textContent='Your completed words will appear here…';line.append(span)}else for(const word of history.slice(-12)){const span=document.createElement('span');span.className='past';span.textContent=word;line.append(span)}}else{refill();for(let i=0;i<9;i++){const el=document.createElement('span');el.textContent=queue[i];if(i===0){el.className='target';if($('entry').value&&!queue[0].startsWith($('entry').value.toLowerCase()))el.classList.add('wrong')}line.append(el)}}}
+function renderStats(){ $('balance').textContent=state.balance.toLocaleString();$('words').textContent=sessionWords;$('earned').textContent='+'+sessionEarned;const elapsed=startTime?(Date.now()-startTime)/60000:0;$('wpm').textContent=elapsed?Math.round(sessionWords/Math.max(elapsed,1/60)):0;}
+function showToast(msg,error=false){const el=$('toast');el.textContent=msg;el.className='toast show'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',2300)}
+function earn(word){sessionWords++;sessionEarned++;state.balance++;state.totalWords++;history.push(word);save();renderStats();const b=$('balance');b.classList.remove('earned');void b.offsetWidth;b.classList.add('earned');$('feedback').textContent='+1 COB earned!';}
+function complete(word){word=word.trim();if(!word||!/[\p{L}\p{N}]/u.test(word))return;attempts++;if(!startTime)startTime=Date.now();if(mode==='challenge'){if(word.toLowerCase()===queue[0]){earn(word);queue.shift();refill()}else{$('feedback').textContent='Try "'+queue[0]+'" again.';}}else earn(word);renderWords()}
+function processInput(finish=false){const entry=$('entry');const value=entry.value;if(value.trim()&&!startTime)startTime=Date.now();if(finish){for(const word of value.trim().split(/\s+/))complete(word);entry.value=''}else if(/\s/.test(value)){const parts=value.split(/\s+/);const last=parts.pop();for(const word of parts)complete(word);entry.value=last}renderWords();}
+function setMode(next){if(mode===next)return;mode=next;$('entry').value='';$('freeBtn').classList.toggle('active',mode==='free');$('challengeBtn').classList.toggle('active',mode==='challenge');$('freeBtn').setAttribute('aria-pressed',mode==='free');$('challengeBtn').setAttribute('aria-pressed',mode==='challenge');$('feedback').textContent=mode==='free'?'Type anything to earn COBS.':'Copy the highlighted word to earn a COB.';renderWords()}
+$('freeBtn').onclick=()=>setMode('free');$('challengeBtn').onclick=()=>setMode('challenge');
+$('reset').onclick=()=>{sessionWords=0;sessionEarned=0;attempts=0;startTime=0;history=[];queue=[];refill();$('entry').value='';$('feedback').textContent='Session reset. Your COBS are safe.';renderWords();renderStats()};
+// Audio engine 3: short, original impulse samples modeled from contact, spring,
+ // keycap, plate and case resonances. Samples are cached; no downloads or audio files.
+const ACOUSTICS={
+ // low body Hz, cap Hz, plate Hz, body decay, brightness, impact, spring, click, damping, volume
+ clicky:  [235,1460,780, .020,.94,.66,.24,.92,.36,.92],
+ creamy:  [166, 910,480, .027,.34,.86,.07,.06,.64,.89],
+ aula:    [218,1260,625, .025,.48,.85,.10,.13,.59,.92],
+ rainy:   [252,1760,940, .019,.60,.66,.09,.15,.63,.76],
+ leobog:  [145,1010,460, .035,.39,.97,.15,.08,.43,.97],
+ silent:  [220, 710,480, .009,.13,.36,.02,.01,.92,.34],
+ thocky:  [112, 760,365, .045,.22,1.0,.09,.02,.48,1.0],
+ poppy:   [335,1460,590, .017,.47,.89,.08,.16,.58,.91],
+ clacky:  [310,1910,900, .018,.82,.81,.12,.32,.34,.99],
+ jade:    [270,1900,820, .019,.96,.75,.24,1.0,.29,1.0],
+ retro:   [190,2180,720, .043,.91,.98,.57,.83,.18,1.0],
+ marble:  [135, 980,530, .028,.26,.95,.045,.035,.77,.92]
+};
+let audioCtx=null,master=null;const sampleCache=new Map();
+function audioReady(){
+ try{
+ if(!audioCtx){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  try{audioCtx=new AC({latencyHint:'interactive'})}catch(_){audioCtx=new AC()}
+  master=audioCtx.createGain();master.gain.value=state.muted?0:state.volume/100*.74;
+  const high=audioCtx.createBiquadFilter();high.type='highpass';high.frequency.value=65;high.Q.value=.65;
+  const low=audioCtx.createBiquadFilter();low.type='lowpass';low.frequency.value=10500;low.Q.value=.7;
+  const compressor=audioCtx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.knee.value=18;compressor.ratio.value=2.5;compressor.attack.value=.003;compressor.release.value=.075;
+  master.connect(high);high.connect(low);low.connect(compressor);compressor.connect(audioCtx.destination);
+ }
+ if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')audioCtx.resume().catch(()=>{});
+ return true;
+ }catch(e){return false}
+}
+function hashKey(str){let h=2166136261;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),16777619)}return h>>>0}
+function makeRng(seed){let x=seed||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+function keyFamily(code){
+ if(code==='Space')return 'space';
+ if(['Enter','Backspace','ShiftLeft','ShiftRight'].includes(code))return 'wide';
+ if(code.startsWith('Digit')||code==='Backquote')return 'number';
+ if(code.startsWith('Control')||code.startsWith('Alt')||code.startsWith('Meta')||code==='Tab'||code==='CapsLock'||code.startsWith('Arrow'))return 'modifier';
+ return 'letter';
+}
+function makeImpact(style,family,release,seed,sr){
+ const [base,cap,plate,bodyDecay,bright,impact,spring,click,damping,loud]=ACOUSTICS[style]||ACOUSTICS.clicky;
+ const rand=makeRng(seed),size=Math.ceil(sr*(release?.095:.155)),out=new Float32Array(size);
+ const scale=family==='space'?.69:family==='wide'?.83:family==='number'?1.06:family==='modifier'?.92:1;
+ const weight=family==='space'?1.26:family==='wide'?1.13:family==='modifier'?.87:1;
+ const pitch=(.94+rand()*.12)*scale, force=.88+rand()*.23;
+ // Excite acoustic modes with decaying, initially zero-crossing oscillations.
+ function modal(at,freq,decay,amp){
+  const from=Math.max(0,Math.round(at*sr)),count=Math.min(size-from,Math.ceil(sr*decay*6));
+  const w=2*Math.PI*Math.min(freq,sr*.44)/sr,r=Math.exp(-1/(decay*sr));
+  const c=2*Math.cos(w)*r,rr=r*r;
+  let previous=0,value=Math.sin(w)*r*amp;
+  for(let i=0;i<count;i++){out[from+i]+=value;const next=c*value-rr*previous;previous=value;value=next}
+ }
+ // Band-limited noise: scratch, contact snaps and plastic/metal friction.
+ function burst(at,decay,amp,lo,hi){
+  const from=Math.max(0,Math.round(at*sr)),count=Math.min(size-from,Math.ceil(sr*decay*6));
+  const a=1-Math.exp(-2*Math.PI*Math.min(hi,sr*.43)/sr);
+  const b=1-Math.exp(-2*Math.PI*Math.max(30,lo)/sr);
+  let low=0,high=0,env=1;const fall=Math.exp(-1/(decay*sr));
+  for(let i=0;i<count;i++){
+   const noise=rand()*2-1;low+=a*(noise-low);high+=b*(low-high);
+   const attack=Math.min(1,(i+1)/(sr*.00023));
+   out[from+i]+=(low-high)*env*attack*amp;env*=fall
+  }
+ }
+ const contact=.0022+rand()*.0017;
+ const d=bodyDecay*(.90+rand()*.20)*(family==='space'?1.15:1);
+ const hi=2200+bright*6800,lo=720+bright*1500;
+ if(!release){
+  // Stem travel, leaf engagement and the main switch bottom-out.
+  burst(0,.0019,.075+bright*.09,650,2500+bright*2100);
+  const bottom=contact+(click>.5?.0045+rand()*.002:0.0007+rand()*.0009);
+  if(click>.04){
+   burst(contact,.0016,click*.57,1700,9300);
+   modal(contact,2900*pitch,.0038,click*.11);
+   modal(contact+.0011,1850*pitch,.0031,click*.075);
+  }
+  burst(bottom,.0021+(.5-damping*.4)*.0035,(.25+impact*.40)*force,lo,hi);
+  burst(bottom+.0008,.0075+d*.17,(.11+impact*.22)*weight,260,1600+bright*1900);
+  modal(bottom,base*pitch,d,(.20+impact*.27)*weight*force);
+  modal(bottom+.0005,base*pitch*1.63,d*.64,.15*impact*weight);
+  modal(bottom+.0008,plate*pitch,d*.50,.16*impact);
+  modal(bottom+.0012,cap*pitch,.0040+bright*.0054,.14+bright*.09);
+  modal(bottom+.0018,cap*pitch*1.67,.0024+bright*.0027,.045+bright*.045);
+  // Small bounce and stabilizer return, not a sustained electronic note.
+  if(family==='space'||family==='wide'){
+   burst(bottom+.004+rand()*.003,.003,.19*impact,540,2800);
+   modal(bottom+.006,base*pitch*.78,d*.72,.19*impact);
+  }
+  if(spring>.035){
+   modal(bottom+.0028,2480*pitch,.009+spring*.040,spring*.083);
+   modal(bottom+.0045,3370*pitch,.006+spring*.022,spring*.043);
+  }
+ }else{
+  // Separate top-out stroke, quieter and more high-frequency than bottom-out.
+  const top=contact*.75+rand()*.0014;
+  burst(0,.0014,.055+bright*.035,500,2400);
+  burst(top,.0025+damping*.0018,(.15+impact*.24)*force,950,hi*.92);
+  modal(top,base*pitch*1.22,d*.65,.14*impact*weight);
+  modal(top+.0006,plate*pitch*1.18,d*.35,.075*impact);
+  modal(top+.0005,cap*pitch*1.13,.0045+bright*.0026,.09+bright*.065);
+  if(click>.3){burst(top+.0024,.0014,click*.32,2000,9300);modal(top+.0024,2600*pitch,.0034,click*.045)}
+  if(spring>.035)modal(top+.0012,3000*pitch,.010+spring*.031,.053*spring);
+  if(family==='space'||family==='wide')burst(top+.0042,.0035,.10*impact,580,2600);
+ }
+ // Remove DC, soften outlier spikes, retain the original transient dynamics.
+ let dc=0,peak=0;
+ for(let i=0;i<size;i++){dc+=.007*(out[i]-dc);out[i]=out[i]-dc;peak=Math.max(peak,Math.abs(out[i]))}
+ const target=(release?.52:.82)*loud*(family==='space'?1.04:1);
+ const gain=Math.min(2.7,target/Math.max(.001,peak));
+ for(let i=0;i<size;i++){const fade=Math.min(1,(size-i)/(sr*.004));out[i]=Math.tanh(out[i]*gain*1.1)*fade}
+ return out;
+}
+function panForKey(code){
+ const row=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].find(r=>code.startsWith('Key')&&r.includes(code.slice(-1)));
+ if(row)return ((row.indexOf(code.slice(-1))/(row.length-1))-.5)*.62;
+ if(code.startsWith('Digit'))return ((Number(code.slice(-1))||10)/10-.5)*.62;
+ if(code==='Space')return 0;
+ if(code==='Enter'||code==='Backspace'||code.endsWith('Right')||code.startsWith('Arrow'))return .32;
+ if(code.endsWith('Left')||code==='Tab'||code==='CapsLock')return -.30;
+ return 0;
+}
+function playKey(style=state.equipped,key='KeyA',release=false,delay=0){
+ if(state.muted||state.volume===0||!audioReady())return;
+ try{
+  const family=keyFamily(key),variant=Math.floor(Math.random()*5);
+  const cacheKey=[style,family,release?1:0,variant].join(':');
+  let buffer=sampleCache.get(cacheKey);
+  if(!buffer){
+   const samples=makeImpact(style,family,release,hashKey(cacheKey),audioCtx.sampleRate);
+   buffer=audioCtx.createBuffer(1,samples.length,audioCtx.sampleRate);buffer.getChannelData(0).set(samples);
+   sampleCache.set(cacheKey,buffer);
+   if(sampleCache.size>440)sampleCache.delete(sampleCache.keys().next().value);
+  }
+  const source=audioCtx.createBufferSource(),volume=audioCtx.createGain();
+  source.buffer=buffer;
+  // Tiny per-key pitch and stroke-to-stroke dynamics prevent identical repeated clicks.
+  source.playbackRate.value=(.97+(hashKey(key)%100)/1600)*(.96+Math.random()*.08);
+  volume.gain.value=(.84+Math.random()*.26);
+  source.connect(volume);
+  if(audioCtx.createStereoPanner){const panner=audioCtx.createStereoPanner();panner.pan.value=panForKey(key);volume.connect(panner);panner.connect(master);source.onended=()=>{source.disconnect();volume.disconnect();panner.disconnect()}}
+  else{volume.connect(master);source.onended=()=>{source.disconnect();volume.disconnect()}}
+  source.start(audioCtx.currentTime+Math.max(0,delay));
+ }catch(e){}
+}
+function updateAudio(){if(master){master.gain.setTargetAtTime(state.muted?0:state.volume/100*.74,audioCtx.currentTime,.02)}$('volume').value=state.volume;$('volText').textContent=state.volume+'%';$('mute').textContent=state.muted?'🔇':'🔊';$('mute').setAttribute('aria-label',state.muted?'Unmute sound':'Mute sound');$('mute').title=state.muted?'Unmute sound':'Mute sound';$('audioLed').classList.toggle('off',state.muted||state.volume===0);}
+$('volume').oninput=e=>{state.volume=Number(e.target.value);if(state.volume>0)state.muted=false;audioReady();updateAudio();save()};$('mute').onclick=()=>{state.muted=!state.muted;audioReady();updateAudio();save();if(!state.muted)playKey()};
+$('entry').addEventListener('pointerdown',audioReady);$('entry').addEventListener('focus',audioReady);
+document.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+ const now=Date.now();if(now-lastPreview<950)return;lastPreview=now;
+ if(state.muted||!state.volume){showToast('Turn up keyboard audio to listen.');return}
+ if(!audioReady()){showToast('Audio is unavailable in this browser.',true);return}
+ const demo=[['KeyA',0,.057],['KeyS',.115,.059],['KeyT',.203,.045],['Space',.325,.069],['KeyP',.445,.051],['KeyO',.529,.038],['Backspace',.642,.062],['Enter',.79,.07]];
+ for(const [key,t,hold] of demo){playKey(b.dataset.preview,key,false,t);playKey(b.dataset.preview,key,true,t+hold)}
+});
+const rows=[
+[['Backquote','`','~'],['Digit1','1','!'],['Digit2','2','@'],['Digit3','3','#'],['Digit4','4','$'],['Digit5','5','%'],['Digit6','6','^'],['Digit7','7','&'],['Digit8','8','*'],['Digit9','9','('],['Digit0','0',')'],['Minus','-','_'],['Equal','=','+'],['Backspace','⌫','',1.65,'special']],
+[['Tab','Tab','',1.45,'special'],...Array.from('QWERTYUIOP').map(c=>['Key'+c,c]),['BracketLeft','[','{'],['BracketRight',']','}'],['Backslash','\\','|',1.2]],
+[['CapsLock','Caps','',1.75,'special'],...Array.from('ASDFGHJKL').map(c=>['Key'+c,c]),['Semicolon',';',':'],['Quote',"'","\""],['Enter','↵ Enter','',2.05,'special']],
+[['ShiftLeft','⇧ Shift','',2.25,'special'],...Array.from('ZXCVBNM').map(c=>['Key'+c,c]),['Comma',',','<'],['Period','.','>'],['Slash','/','?'],['ShiftRight','⇧ Shift','',2.55,'special']],
+[['ControlLeft','Ctrl','',1.25,'special'],['MetaLeft','◆','',1.1,'special'],['AltLeft','Alt','',1.1,'special'],['Space','','',6.4,'space'],['AltRight','Alt','',1.1,'special'],['ArrowLeft','←','',1,'special'],['ArrowUp','↑','',1,'special'],['ArrowDown','↓','',1,'special'],['ArrowRight','→','',1,'special']]
+];
+const keyEls=new Map(),keyDefs=new Map(),heldPhysical=new Map();
+function setPressed(code,on){keyEls.get(code)?.classList.toggle('pressed',on)}
+function updateCaps(){keyEls.get('CapsLock')?.classList.toggle('caps-on',caps);$('capsLed').classList.toggle('off',!caps);keyEls.get('ShiftLeft')?.classList.toggle('caps-on',virtualShift);keyEls.get('ShiftRight')?.classList.toggle('caps-on',virtualShift);}
+function insertText(val){const e=$('entry');const a=e.selectionStart??e.value.length,b=e.selectionEnd??e.value.length;e.setRangeText(val,a,b,'end');processInput()}
+function virtualAction(code){const e=$('entry');if(code==='CapsLock'){caps=!caps;updateCaps();return}if(code.startsWith('Shift')){virtualShift=!virtualShift;updateCaps();return}if(code==='Backspace'){const a=e.selectionStart??e.value.length,b=e.selectionEnd??a;if(a!==b)e.setRangeText('',a,b,'end');else if(a>0)e.setRangeText('',a-1,a,'end');renderWords();return}if(code==='Enter'){processInput(true);return}if(code==='Tab'){processInput(true);return}if(code==='Space'){insertText(' ');return}if(code==='ArrowLeft'||code==='ArrowRight'){const a=e.selectionStart??e.value.length;const next=Math.max(0,Math.min(e.value.length,a+(code==='ArrowLeft'?-1:1)));e.setSelectionRange(next,next);return}if(code==='ArrowUp'||code==='ArrowDown'){const n=code==='ArrowUp'?0:e.value.length;e.setSelectionRange(n,n);return}if(code.startsWith('Alt')||code.startsWith('Meta')||code.startsWith('Control'))return;const d=keyDefs.get(code);if(!d)return;let char=code.startsWith('Key')?(caps!==virtualShift?d[1]:d[1].toLowerCase()):(virtualShift&&d[2]?d[2]:d[1]);insertText(char);if(virtualShift){virtualShift=false;updateCaps()}}
+function buildKeyboard(){rows.forEach((row,ri)=>{const line=document.createElement('div');line.className='keyrow';row.forEach((d,i)=>{const [code,name,sub,size=1,kind='']=d;keyDefs.set(code,d);const b=document.createElement('button');b.type='button';b.className='key '+kind;b.style.setProperty('--u',size);b.style.setProperty('--i',i+ri*.65);b.setAttribute('aria-label',code==='Space'?'Space':code==='Backspace'?'Backspace':name);const top=document.createElement('span');top.className='sub';top.textContent=sub||'';const bottom=document.createElement('span');bottom.className='main-label';bottom.textContent=name;b.append(top,bottom);if(code==='Space')b.replaceChildren();let pointerActive=false,styleAtDown='clicky';b.addEventListener('pointerdown',ev=>{ev.preventDefault();try{b.setPointerCapture(ev.pointerId)}catch(e){}pointerActive=true;styleAtDown=state.equipped;setPressed(code,true);playKey(styleAtDown,code);virtualAction(code)});const up=()=>{if(pointerActive){pointerActive=false;setPressed(code,false);playKey(styleAtDown,code,true)}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('click',ev=>{if(ev.detail===0){setPressed(code,true);playKey(state.equipped,code);virtualAction(code);setTimeout(()=>{setPressed(code,false);playKey(state.equipped,code,true)},80)}});keyEls.set(code,b);line.append(b)});$('keyboard').append(line)})}
+buildKeyboard();
+for(const id of Object.keys(PROFILES).map(style=>'mini'+style.charAt(0).toUpperCase()+style.slice(1))){const holder=$(id);for(let i=0;i<4;i++){const row=document.createElement('div');row.className='minir';for(let j=0;j<(i===3?5:11);j++)row.append(document.createElement('i'));holder.append(row)}}
+$('entry').addEventListener('keydown',ev=>{if(ev.isComposing)return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;lastPhysical=Date.now();if(ev.code){setPressed(ev.code,true);if(!ev.repeat)heldPhysical.set(ev.code,state.equipped);playKey(state.equipped,ev.code)}if(typeof ev.getModifierState==='function'){caps=ev.getModifierState('CapsLock');updateCaps()}if(ev.key==='Enter'||ev.key==='Tab'){if(ev.key==='Enter')ev.preventDefault();processInput(true)}});
+document.addEventListener('keyup',ev=>{if(heldPhysical.has(ev.code)){setPressed(ev.code,false);playKey(heldPhysical.get(ev.code),ev.code,true);heldPhysical.delete(ev.code)}});
+window.addEventListener('blur',()=>{for(const code of heldPhysical.keys())setPressed(code,false);heldPhysical.clear()});
+$('entry').addEventListener('input',ev=>{if(Date.now()-lastPhysical>85){const code=ev.inputType&&ev.inputType.startsWith('delete')?'Backspace':ev.data===' '?'Space':ev.data&&ev.data.length===1&&/[a-z]/i.test(ev.data)?'Key'+ev.data.toUpperCase():'KeyA';playKey(state.equipped,code);setPressed(code,true);setTimeout(()=>{setPressed(code,false);playKey(state.equipped,code,true)},75)}processInput()});
+function purchase(item){
+ const profile=PROFILES[item];if(!profile)return;
+ if(!state.owned.includes(item)){if(state.balance<profile.price){showToast('You need '+(profile.price-state.balance)+' more COBS.',true);return}
+ state.balance-=profile.price;state.owned.push(item);showToast(profile.name+' unlocked!')}
+ else if(state.equipped===item)return;
+ state.equipped=item;save();renderShop();renderStats();playKey(item,'KeyA')
+}
+let shopFilter='all';
+function renderFilter(){
+ let count=0;
+ for(const style of Object.keys(PROFILES)){const owned=state.owned.includes(style),visible=shopFilter==='all'||(shopFilter==='owned'&&owned)||(shopFilter==='locked'&&!owned);$(style+'Card').hidden=!visible;if(visible)count++}
+ $('emptyShop').hidden=count!==0;
+ document.querySelectorAll('[data-filter]').forEach(b=>{const active=b.dataset.filter===shopFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)});
+}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.filter;$('shopList').scrollTop=0;renderFilter()});
+function renderShop(){
+ $('ownedCount').textContent=state.owned.length+' / '+Object.keys(PROFILES).length+' owned';
+ for(const [style,profile] of Object.entries(PROFILES)){
+ const b=$(style+'Buy'),equipped=state.equipped===style,owned=state.owned.includes(style);
+ b.disabled=equipped;b.className='primary'+(equipped?' active':owned?' owned':'');b.textContent=equipped?'Equipped':owned?'Equip':profile.price===0?'Claim free':'Buy · '+profile.price;
+ $(style+'Card').classList.toggle('selected',equipped);
+ if(style!=='clicky')$(style==='creamy'?'creamTag':style+'Tag').textContent=owned?'OWNED':profile.price===0?'FREE':profile.price+' COBS';
+ if(style!=='clicky')$('keyboard').classList.toggle(style,equipped);
+ }
+ renderFilter();const current=PROFILES[state.equipped];$('boardName').textContent=current.name+' keyboard';$('boardDesc').textContent=current.desc;$('switchTag').textContent=current.tag;
+ $('keyboard').classList.toggle('rgb',state.rgbOwned&&state.rgbOn);$('rgbTag').textContent=state.rgbOwned?'OWNED':'30 COBS';$('rgbBuy').textContent=state.rgbOwned?(state.rgbOn?'RGB on · Turn off':'RGB off · Turn on'):'Unlock RGB · 30 COBS';$('rgbBuy').classList.toggle('enabled',state.rgbOwned&&state.rgbOn)
+}
+for(const style of Object.keys(PROFILES))$(style+'Buy').onclick=()=>purchase(style);
+$('rgbBuy').onclick=()=>{if(!state.rgbOwned){if(state.balance<30){showToast('You need '+(30-state.balance)+' more COBS.',true);return}state.balance-=30;state.rgbOwned=true;state.rgbOn=true;showToast('RGB lighting unlocked!')}else state.rgbOn=!state.rgbOn;save();renderShop();renderStats()};
+renderWords();renderShop();renderStats();updateAudio();setInterval(renderStats,1000);
+</script>
+</body>
+</html>
